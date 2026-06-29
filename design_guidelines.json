@@ -1,0 +1,131 @@
+{
+  "theme": "LIGHT",
+  "archetype": "4 (Swiss & High-Contrast mixed with Crystal Glassmorphism)",
+  "design_philosophy": "A highly structured, high-trust government-grade civic platform. Employs precision Swiss grids and crisp typography paired with modern glassmorphism (inspired by Vercel/Linear) to deliver an authoritative yet cutting-edge SaaS feel.",
+  "colors": {
+    "background_base": "#F8FAFC",
+    "background_dark": "#0B0F19",
+    "text_primary": "#1E293B",
+    "text_secondary": "#475569",
+    "text_dark_primary": "#F8FAFC",
+    "text_dark_secondary": "#94A3B8",
+    "primary": "#2563EB",
+    "primary_hover": "#1D4ED8",
+    "success": "#22C55E",
+    "warning": "#F59E0B",
+    "danger": "#EF4444",
+    "surface_glass_light": "rgba(255, 255, 255, 0.7)",
+    "surface_glass_dark": "rgba(15, 23, 42, 0.6)",
+    "border_light": "rgba(255, 255, 255, 0.4)",
+    "border_dark": "rgba(255, 255, 255, 0.1)"
+  },
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "body_font": "Manrope",
+    "mono_font": "JetBrains Mono",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter leading-none",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base font-normal leading-relaxed",
+      "small_label": "text-xs font-bold uppercase tracking-[0.2em]",
+      "metric_value": "font-mono text-3xl sm:text-4xl font-semibold tracking-tighter"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "px-6 md:px-12 lg:px-24",
+    "section_gap": "py-20 md:py-32",
+    "card_padding": "p-6 md:p-8",
+    "grid_gap": "gap-6 md:gap-8",
+    "border_radius": {
+      "card": "rounded-2xl",
+      "button": "rounded-full",
+      "input": "rounded-xl",
+      "badge": "rounded-full"
+    },
+    "grid_patterns": {
+      "dashboard_bento": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+      "marketing_bento": "grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8"
+    }
+  },
+  "surfaces": {
+    "glass_card_light": "bg-white/70 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.04)]",
+    "glass_card_dark": "bg-slate-900/60 backdrop-blur-xl backdrop-saturate-150 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.2)]",
+    "solid_card_light": "bg-white border border-slate-200 shadow-sm",
+    "solid_card_dark": "bg-slate-900 border border-slate-800 shadow-sm"
+  },
+  "motion_and_interactions": {
+    "hover_card": "transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-lg",
+    "button_tap": "active:scale-95 transition-transform duration-150",
+    "framer_motion": {
+      "fade_up": { "initial": { "opacity": 0, "y": 20 }, "animate": { "opacity": 1, "y": 0 }, "transition": { "duration": 0.5, "ease": "easeOut" } },
+      "stagger_children": { "transition": { "staggerChildren": 0.1 } }
+    }
+  },
+  "components": {
+    "sidebar": {
+      "description": "Floating glass pane separated from the main content edge. Contains primary navigation with active states indicated by a subtle primary-colored vertical indicator.",
+      "classes": "fixed left-0 top-0 h-full w-64 m-4 rounded-2xl z-40 flex flex-col"
+    },
+    "issue_card": {
+      "description": "Bento-style card. Top section contains the issue image with a severity badge overlaid. Bottom section contains title, location, and status timeline.",
+      "classes": "relative overflow-hidden flex flex-col"
+    },
+    "status_timeline": {
+      "description": "Horizontal stepper using JetBrains Mono for step labels. Active step is primary blue, pending steps are text-secondary, completed are success green.",
+      "classes": "flex items-center space-x-2 text-sm mt-4"
+    },
+    "map_marker": {
+      "description": "Custom Leaflet markers styled as pulsing concentric circles using the severity colors (Red for high, Amber for med).",
+      "classes": "w-4 h-4 rounded-full border-2 border-white shadow-md relative"
+    },
+    "leaderboard_row": {
+      "description": "Compact rows. Avatar on the left, name + badge (Bronze/Silver/Gold/Hero) in the center, XP in font-mono aligned right.",
+      "classes": "flex items-center justify-between p-4 border-b border-slate-200 dark:border-white/10 last:border-0"
+    },
+    "floating_ai_assistant": {
+      "description": "Glassmorphic floating chat window anchored to the bottom right. Uses primary blue for user messages, neutral glass for AI messages.",
+      "classes": "fixed bottom-6 right-6 w-80 h-96 rounded-2xl flex flex-col overflow-hidden z-50 shadow-2xl"
+    }
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1593096966468-c7869f66def9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwzfHxjaXR5JTIwc2t5bGluZSUyMGJyaWdodCUyMG1vcm5pbmd8ZW58MHx8fHwxNzgyNzU3MzE5fDA&ixlib=rb-4.1.0&q=85",
+        "description": "city skyline under blue sky during daytime",
+        "usage": "Use as full-screen hero background with an overlay to ensure text contrast."
+      },
+      {
+        "category": "issue_dummy_1",
+        "url": "https://images.unsplash.com/photo-1741996951192-f4762170f3cb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwyfHxicm9rZW4lMjByb2FkJTIwcG90aG9sZXxlbnwwfHx8fDE3ODI3NTczMTl8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Cracked asphalt covers the entire surface.",
+        "usage": "Dummy thumbnail for Pothole/Road Damage issues in the dashboard."
+      },
+      {
+        "category": "avatar_dummy_1",
+        "url": "https://images.pexels.com/photos/17049825/pexels-photo-17049825.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Confident businesswoman",
+        "usage": "Dummy profile picture for Leaderboard and Profile page."
+      }
+    ],
+    "icons": {
+      "library": "lucide-react",
+      "style": "Clean, line-based, perfectly matching the crispness of Cabinet Grotesk typography. Avoid filled icons unless indicating active state."
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure text over glass surfaces meets 4.5:1 ratio. If contrast fails, increase backdrop-saturate or darken/lighten the glass background color.",
+    "testing_attributes": "All interactive elements MUST include data-testid. Example: data-testid='report-issue-btn'.",
+    "reduced_motion": "Wrap Framer Motion animations with a useReducedMotion check or fallback to css transitions if necessary."
+  },
+  "instructions_to_main_agent": [
+    "Use html and Tailwind CSS primarily. Custom components (like glass cards) should be built directly in React to fully control the markup and Framer Motion wrappers.",
+    "Do NOT use HTML <input type='date'> or <select>. Use Shadcn UI logic but strip Vercel-like styles and inject our 'glass_card_light' or 'glass_card_dark' styles depending on theme.",
+    "Implement the 'Dark Mode / Light Mode' toggle as requested. Ensure background colors shift to background_dark smoothly.",
+    "Integrate Leaflet map with standard OpenStreetMap tiles, and layer custom HTML markers on top using the provided colors.",
+    "For the Landing page hero, add an overlay: bg-gradient-to-b from-white/40 to-[#F8FAFC] (light mode) or from-slate-900/60 to-[#0B0F19] (dark mode) over the hero background image.",
+    "Add 'data-testid' to all buttons, navigation links, and inputs."
+  ]
+}
