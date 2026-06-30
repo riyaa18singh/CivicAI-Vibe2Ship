@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { api, CATEGORIES, SEVERITY_COLORS } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,10 +7,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Upload, Camera, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
+import { Upload, Camera, MapPin, Sparkles, CheckCircle2, Scan, Building2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
+
+function CountUp({ value, suffix = "" }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf, start;
+    const dur = 1200;
+    const step = (t) => {
+      if (!start) start = t;
+      const p = Math.min((t - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(eased * value));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{n}{suffix}</>;
+}
 
 const defaultIcon = new L.DivIcon({
   className: "",
@@ -57,7 +75,7 @@ export default function ReportIssue() {
         setAiResult(r.data);
         setCategory(r.data.category);
         setSeverity(r.data.severity);
-      } catch {} finally { setClassifying(false); }
+      } catch (e) { /* AI classify is best-effort */ } finally { setClassifying(false); }
     };
     reader.readAsDataURL(file);
   };
@@ -128,8 +146,31 @@ export default function ReportIssue() {
             className="glass-card rounded-2xl p-6 border-2 border-dashed border-border"
           >
             {image ? (
-              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
+              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative overflow-hidden rounded-xl">
                 <img src={image} alt="preview" className="w-full h-60 object-cover rounded-xl" />
+                {/* AI scanning beam overlay */}
+                <AnimatePresence>
+                  {classifying && (
+                    <>
+                      <motion.div
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                        className="absolute inset-0 bg-blue-500/10 rounded-xl"
+                      />
+                      <motion.div
+                        initial={{ y: 0 }} animate={{ y: 220 }}
+                        transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
+                        className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-400 to-transparent shadow-[0_0_20px_rgba(59,130,246,0.8)]"
+                      />
+                      <motion.div
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                        className="absolute bottom-3 left-3 right-3 glass-card rounded-lg p-2 flex items-center gap-2"
+                      >
+                        <Scan className="w-4 h-4 text-blue-500 animate-pulse" />
+                        <span className="text-xs font-mono">Scanning image with AI…</span>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
                 <button onClick={() => { setImage(null); setImageBase64(null); setAiResult(null); }}
                   data-testid="remove-image-btn"
                   className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full">Remove</button>
@@ -152,18 +193,58 @@ export default function ReportIssue() {
               </div>
             )}
 
-            {(classifying || aiResult) && (
-              <div className="mt-4 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center gap-3">
-                <Sparkles className="w-4 h-4 text-blue-600" />
-                {classifying ? (
-                  <span className="text-sm font-medium">AI classifying image…</span>
-                ) : (
-                  <span className="text-sm font-medium">
-                    AI suggests: <b className="capitalize">{aiResult.category.replace("_", " ")}</b> · severity <b className="uppercase">{aiResult.severity}</b> ({Math.round(aiResult.confidence * 100)}%)
-                  </span>
-                )}
-              </div>
-            )}
+            <AnimatePresence>
+              {aiResult && !classifying && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  className="mt-4 p-4 rounded-xl bg-gradient-to-br from-blue-500/10 to-emerald-500/10 border border-blue-500/20 space-y-3"
+                  data-testid="ai-analysis-result"
+                >
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-blue-600 font-semibold">
+                    <Sparkles className="w-3.5 h-3.5" /> AI Analysis Complete
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Category</div>
+                      <div className="font-semibold capitalize">{aiResult.category.replace("_", " ")}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Severity</div>
+                      <div className="font-semibold uppercase">{aiResult.severity}</div>
+                    </div>
+                    <div className="col-span-2">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">AI Confidence</div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }} animate={{ width: `${aiResult.confidence * 100}%` }}
+                            transition={{ duration: 1.2, ease: "easeOut" }}
+                            className="h-full bg-gradient-to-r from-blue-500 to-emerald-500"
+                          />
+                        </div>
+                        <span className="font-mono font-bold text-sm" data-testid="ai-confidence-pct">
+                          <CountUp value={Math.round(aiResult.confidence * 100)} suffix="%" />
+                        </span>
+                      </div>
+                    </div>
+                    {aiResult.suggested_department && (
+                      <div className="col-span-2 flex items-center gap-2 pt-1">
+                        <Building2 className="w-4 h-4 text-emerald-600" />
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Suggested Department</div>
+                          <div className="font-semibold text-sm">{aiResult.suggested_department}</div>
+                        </div>
+                      </div>
+                    )}
+                    {aiResult.ai_summary && (
+                      <div className="col-span-2 text-xs italic text-muted-foreground pt-1 border-t border-border/40">
+                        {aiResult.ai_summary}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Title & Description */}

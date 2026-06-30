@@ -1,0 +1,39 @@
+{
+  "summary": "Retest of two specific items from iteration_1. (1) ReportIssue Scan/Building2 + CountUp fix VERIFIED — page no longer crashes on image upload, AI analysis panel renders with category, severity, animated confidence bar (92%), suggested department text. (2) Dashboard sample-issues banner FAILED for a freshly seeded zero-issue user because Dashboard appears to render the global issues feed instead of issues for the authenticated user; the new 'Empty User (0 XP)' still sees 2 reports (Test Pothole/Test Image Upload) created by the prior test user, so the empty-state banner never triggers.",
+  "tested_scope": ["frontend"],
+  "passed": [
+    "/app/report no longer throws 'Scan is not defined' on image upload (crash overlay count = 0, no pageerror)",
+    "[data-testid=ai-analysis-result] renders after upload with CATEGORY=Pothole, SEVERITY=HIGH",
+    "[data-testid=ai-confidence-pct] present and shows '92%' with animated CountUp",
+    "Suggested department text 'Public Works Department' visible inside analysis panel (Building2 icon imported, no error)",
+    "AI summary line ('AI detected road surface degradation…') renders below the panel",
+    "New seeded session_token (test_session_empty_1782791172243) authenticates correctly — sidebar shows 'Empty User / 0 XP'"
+  ],
+  "failed": [
+    {
+      "area": "frontend - Dashboard sample-issues empty-state banner",
+      "issue": "Even with a brand-new zero-issue user (Empty User, 0 XP), Dashboard renders 2 existing issues from a DIFFERENT user and does NOT show 'No reports yet — these are sample issues' banner nor any sample issue cards. Dashboard appears to fetch the global /api/issues feed rather than the user's own reports, so SAMPLE_ISSUES fallback (issues.length===0) can never trigger unless the entire DB is empty.",
+      "evidence": "Logged in as Empty User (0 XP, just-created). Dashboard body text shows '2 Total Reports / 1 Resolved / 1 Active' and renders cards 'Test Pothole (resolved)' and 'Test Image Upload (pending)' authored by Test User & Riya Singh. No element matching text 'No reports yet' or testid 'sample-issue-*' was found. Screenshot: /app/test_reports/dashboard_empty.png",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "frontend - ReportIssue scanning beam (minor)",
+      "issue": "AI scanning beam overlay text ('Scanning image with AI…') was not captured during the brief classify call — it likely flashes for <1s before the result panel replaces it. The Scan icon import is correct and result UX works, so this is cosmetic/timing-only, not a blocker.",
+      "evidence": "After page.set_input_files() then 1.2s wait, no element matching 'Scanning image with AI' was found; the analysis panel had already rendered. No console errors.",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Decide intended UX for Dashboard empty state: either (a) filter /api/issues by current user_id (recommended — then SAMPLE_ISSUES fallback works as designed for new users), or (b) change the condition to a separate 'my reports' count, or (c) gate SAMPLE_ISSUES on user.xp === 0 / no reports authored by this user. Currently a brand-new user sees other users' real reports on their personal Dashboard which contradicts the seeded sample-issues UX.",
+    "(Optional) Slow the scanning beam slightly (min 800–1200ms) so the overlay is perceivable; not a code bug."
+  ],
+  "success_rate": {"backend": "n/a (skipped per request)", "frontend": "80%"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": {
+    "empty_user_session_token": "test_session_empty_1782791172243",
+    "empty_user_id": "test-user-empty-1782791172242",
+    "existing_user_session_token": "test_session_1782790798108",
+    "note": "Empty user was seeded via mongosh per /app/auth_testing.md to test the zero-issue Dashboard banner."
+  }
+}

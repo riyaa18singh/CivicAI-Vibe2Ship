@@ -4,9 +4,9 @@ import L from "leaflet";
 import { api, SEVERITY_COLORS } from "@/lib/api";
 import { motion } from "framer-motion";
 
-const makeIcon = (color) => new L.DivIcon({
-  className: "",
-  html: `<div class="marker-pulse" style="background:${color}"></div>`,
+const makeIcon = (color, highPriority) => new L.DivIcon({
+  className: "marker-drop",
+  html: `<div class="marker-pulse ${highPriority ? 'marker-high' : ''}" style="background:${color}"></div>`,
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
@@ -39,7 +39,7 @@ export default function CommunityMap() {
           <MapContainer center={center} zoom={12} style={{ height: "100%", width: "100%" }}>
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OSM" />
             {issues.map((i) => (
-              <Marker key={i.issue_id} position={[i.lat, i.lng]} icon={makeIcon(SEVERITY_COLORS[i.severity])}>
+              <Marker key={i.issue_id} position={[i.lat, i.lng]} icon={makeIcon(SEVERITY_COLORS[i.severity], i.severity === 'high')}>
                 <Popup>
                   <div className="min-w-[200px]">
                     {i.image_base64 && <img src={i.image_base64} alt="" className="w-full h-24 object-cover rounded-md mb-2" />}

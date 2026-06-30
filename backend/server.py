@@ -395,15 +395,35 @@ async def upload_image(file: UploadFile = File(...), user=Depends(get_current_us
 # ---------- AI classification placeholder ----------
 @api_router.post("/ai/classify")
 async def ai_classify(user=Depends(get_current_user)):
-    """Placeholder for AI image classification - returns suggested category and severity."""
+    """Placeholder for AI image classification - returns suggested category, severity, dept, summary."""
     import random
     categories = ["pothole", "garbage", "water_leakage", "broken_streetlight", "road_damage", "fallen_tree", "drainage_issue"]
     severities = ["low", "medium", "high"]
+    dept_map = {
+        "pothole": "Public Works Department",
+        "garbage": "Sanitation Department",
+        "water_leakage": "Water & Sewerage Board",
+        "broken_streetlight": "Electrical / Street Lighting Dept",
+        "road_damage": "Public Works Department",
+        "fallen_tree": "Parks & Horticulture Dept",
+        "drainage_issue": "Drainage & Storm Water Dept",
+    }
+    summary_map = {
+        "pothole": "AI detected road surface degradation. Recommend immediate patching to prevent vehicle damage and accidents.",
+        "garbage": "AI identified accumulated waste. Requires routine sanitation pickup and possible bin replacement.",
+        "water_leakage": "AI flagged water leakage. Risk of supply loss and road erosion — water board attention needed.",
+        "broken_streetlight": "AI detected non-functional street lighting. Safety concern for pedestrians at night.",
+        "road_damage": "AI noted significant road damage. Coordinate with PWD for resurfacing assessment.",
+        "fallen_tree": "AI identified fallen vegetation. Blocking right-of-way — urgent clearance recommended.",
+        "drainage_issue": "AI detected drainage blockage. Flood risk during rainfall — desilting required.",
+    }
+    cat = random.choice(categories)
     return {
-        "category": random.choice(categories),
+        "category": cat,
         "severity": random.choice(severities),
-        "confidence": round(random.uniform(0.78, 0.97), 2),
-        "ai_summary": "AI detected potential civic infrastructure issue requiring community attention.",
+        "confidence": round(random.uniform(0.82, 0.97), 2),
+        "suggested_department": dept_map[cat],
+        "ai_summary": summary_map[cat],
     }
 
 

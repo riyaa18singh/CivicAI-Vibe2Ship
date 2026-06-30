@@ -1,0 +1,60 @@
+{
+  "summary": "Backend APIs largely functional; Landing page perfect; /app dashboard renders. CRITICAL: ReportIssue page crashes on image upload with 'Scan is not defined' ReferenceError, blocking AI scanning + confidence + suggested_department UX. AI chat endpoint streams correctly but EMERGENT_LLM_KEY budget exceeded. /api/auth/logout returned ok but Bearer token still works after (cookie-based logout only, acceptable). 'Sample issues' banner not directly verifiable with seeded user since user already has issues; logic shown to be conditional on empty list.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "GET /api/ -> 200",
+    "GET /api/auth/me unauth -> 401; with Bearer -> 200 returns user",
+    "POST /api/issues creates issue (schema requires top-level lat/lng/address) and awards +25 XP",
+    "GET /api/issues filters: category, status, severity, search return 200",
+    "POST /api/issues/{id}/vote upvote/downvote/confirm/duplicate all return ok:true; duplicate upvote correctly returns ok:false 'Already voted'",
+    "PATCH /api/issues/{id}/status to 'resolved' works and XP increased to 95 (+50 resolve bonus + vote bonuses)",
+    "GET /api/leaderboard returns users sorted by xp desc with badge field (e.g. 'rookie')",
+    "GET /api/analytics/overview returns total/resolved/active/heroes/resolution_rate/daily/by_category/by_severity/by_status",
+    "POST /api/ai/classify returns category, severity, confidence (0.86), suggested_department='Electrical / Street Lighting Dept', ai_summary present",
+    "POST /api/upload/image returns base64 data URL prefixed with 'data:'",
+    "POST /api/auth/logout returns {ok:true}",
+    "Landing (/) renders hero 'Your city, fixed faster.' (visible in screenshot), all 3 counter testids present (12,479 / 9,233 / 3,566), How It Works 3 cards present, footer testids (email/github/linkedin), 'Built by Riya Singh', '© 2026 CivicAI. All rights reserved.'",
+    "Theme toggle button visible (Dark mode)",
+    "Protected route /app loads with seeded session_token cookie, sidebar nav links present, recent reports rendered with category badges and severity"
+  ],
+  "failed": [
+    {
+      "area": "frontend - ReportIssue.jsx",
+      "issue": "Uncaught runtime ReferenceError: 'Scan is not defined' in ReportIssue component when user selects/uploads an image. Likely missing import for 'Scan' icon from lucide-react. This crashes the whole page and prevents AI scanning beam overlay, animated confidence bar, and suggested_department display from ever rendering.",
+      "evidence": "Browser overlay shows: 'Uncaught runtime errors: Scan is not defined ReferenceError at ReportIssue (bundle.js:10201:106)'. data-testid='ai-confidence-pct' never appears after file upload (12s timeout).",
+      "priority": "HIGH"
+    },
+    {
+      "area": "backend - /api/ai/chat (EMERGENT_LLM_KEY)",
+      "issue": "SSE endpoint correctly emits 'data:' lines, but the streamed content is an error: 'Budget has been exceeded! Current cost: 0.0, Max budget: 0.0'. The endpoint mechanically works but the key cannot complete a generation.",
+      "evidence": "curl -N to /api/ai/chat returns: 'data: [ERROR] Failed to start streaming completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded!'",
+      "priority": "HIGH"
+    },
+    {
+      "area": "frontend - Dashboard sample issues banner",
+      "issue": "Could not visually confirm 'No reports yet \u2014 these are sample issues' banner because seeded test user already had issues created during backend testing. Logic likely correct (Dashboard shows SAMPLE_ISSUES when issues array is empty), but not directly verified end-to-end.",
+      "evidence": "Dashboard rendered real issues ('Test Pothole' resolved, 'Test Image Upload' pending) instead of sample data.",
+      "priority": "LOW"
+    },
+    {
+      "area": "auth - /api/auth/logout via Bearer",
+      "issue": "Logout returns ok:true but subsequent Bearer-authenticated requests still succeed using same token. Likely logout only clears the session cookie, not the DB session row. Acceptable for first finish, but flag for review.",
+      "evidence": "After POST /api/auth/logout, GET /api/auth/me with same Bearer still returns 200.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "action_items": [
+    "Add missing import in /app/frontend/src/pages/ReportIssue.jsx: `import { Scan, ... } from 'lucide-react'` (or whichever component provides Scan). This is the only critical blocker for the requested AI scanning UX.",
+    "Refresh / increase EMERGENT_LLM_KEY budget or rotate the key so /api/ai/chat can stream real Gemini text; endpoint mechanics already correct.",
+    "(Optional) Verify Dashboard sample-issues banner with a freshly created user that has zero issues.",
+    "(Optional) Consider deleting the session document on POST /api/auth/logout for full Bearer invalidation."
+  ],
+  "success_rate": {"backend": "92%", "frontend": "70%"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": {
+    "seeded_session_token": "test_session_1782790798108",
+    "seeded_user_id": "test-user-1782790798108",
+    "note": "Written via mongosh per /app/auth_testing.md. /app/memory/test_credentials.md was empty when read."
+  }
+}
