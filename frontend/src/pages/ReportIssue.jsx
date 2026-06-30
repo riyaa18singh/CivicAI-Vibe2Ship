@@ -7,10 +7,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Upload, Camera, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
+import { Upload, Camera, MapPin, Sparkles, CheckCircle2, Scan, Building2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
+
+function CountUp({ value, suffix = "" }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf, start;
+    const dur = 1200;
+    const step = (t) => {
+      if (!start) start = t;
+      const p = Math.min((t - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(eased * value));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{n}{suffix}</>;
+}
 
 const defaultIcon = new L.DivIcon({
   className: "",
@@ -57,7 +75,7 @@ export default function ReportIssue() {
         setAiResult(r.data);
         setCategory(r.data.category);
         setSeverity(r.data.severity);
-      } catch {} finally { setClassifying(false); }
+      } catch (e) { /* AI classify is best-effort */ } finally { setClassifying(false); }
     };
     reader.readAsDataURL(file);
   };
