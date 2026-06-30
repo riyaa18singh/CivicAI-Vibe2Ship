@@ -140,9 +140,21 @@
   opacity: 0.35;
   animation: pulse-ring 1.8s ease-out infinite;
 }
+.marker-pulse.marker-high::before {
+  animation: pulse-ring 0.9s ease-out infinite;
+  opacity: 0.55;
+}
+.marker-drop {
+  animation: marker-drop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 @keyframes pulse-ring {
   0% { transform: scale(0.6); opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes marker-drop-in {
+  0% { transform: translateY(-30px); opacity: 0; }
+  60% { transform: translateY(4px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
 .shimmer {

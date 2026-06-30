@@ -7,6 +7,30 @@ import { FileText, MapIcon, Trophy, Cpu, ArrowRight, TrendingUp } from "lucide-r
 import { Button } from "@/components/ui/button";
 import IssueCard from "@/components/IssueCard";
 
+const SAMPLE_ISSUES = [
+  {
+    issue_id: "sample-1", title: "Massive pothole on 5th Ave", description: "", category: "pothole", severity: "high", status: "in_progress",
+    image_base64: "https://images.unsplash.com/photo-1741996951192-f4762170f3cb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwyfHxicm9rZW4lMjByb2FkJTIwcG90aG9sZXxlbnwwfHx8fDE3ODI3NTczMTl8MA&ixlib=rb-4.1.0&q=85",
+    address: "5th Ave & Main St", reporter_name: "Sample User", reporter_picture: null, upvotes: 24, downvotes: 1, confirms: 12, duplicates: 0,
+    ai_summary: "AI detected significant road damage requiring immediate attention.",
+  },
+  {
+    issue_id: "sample-2", title: "Overflowing garbage near park", description: "", category: "garbage", severity: "medium", status: "pending",
+    image_base64: null, address: "Greenwood Park entrance", reporter_name: "Sample User", reporter_picture: null,
+    upvotes: 8, downvotes: 0, confirms: 5, duplicates: 0, ai_summary: "AI identified accumulated waste needing sanitation pickup.",
+  },
+  {
+    issue_id: "sample-3", title: "Streetlight out for 2 weeks", description: "", category: "broken_streetlight", severity: "low", status: "resolved",
+    image_base64: null, address: "Oak St & 12th", reporter_name: "Sample User", reporter_picture: null,
+    upvotes: 14, downvotes: 0, confirms: 9, duplicates: 0, ai_summary: "AI detected non-functional street lighting — safety concern.",
+  },
+  {
+    issue_id: "sample-4", title: "Water leakage on sidewalk", description: "", category: "water_leakage", severity: "high", status: "assigned",
+    image_base64: null, address: "Pine St near library", reporter_name: "Sample User", reporter_picture: null,
+    upvotes: 19, downvotes: 1, confirms: 11, duplicates: 0, ai_summary: "AI flagged water leakage with risk of road erosion.",
+  },
+];
+
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -62,11 +86,19 @@ export default function Dashboard() {
           <button onClick={() => navigate("/app/issues")} className="text-sm text-blue-600 font-semibold hover:underline">View all →</button>
         </div>
         {issues.length === 0 ? (
-          <div className="glass-card rounded-2xl p-10 text-center">
-            <MapIcon className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="font-semibold">No issues reported yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Be the first hero — report something near you.</p>
-            <Button className="mt-4 rounded-full" onClick={() => navigate("/app/report")} data-testid="empty-state-report-btn">Report an Issue</Button>
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              className="glass-card rounded-2xl p-6 text-center mb-4"
+            >
+              <MapIcon className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+              <p className="font-semibold">No reports yet — these are sample issues</p>
+              <p className="text-sm text-muted-foreground mt-1">Be the first hero — report something real near you.</p>
+              <Button className="mt-3 rounded-full" onClick={() => navigate("/app/report")} data-testid="empty-state-report-btn">Report an Issue</Button>
+            </motion.div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 opacity-80">
+              {SAMPLE_ISSUES.map((i) => <IssueCard key={i.issue_id} issue={i} />)}
+            </div>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
